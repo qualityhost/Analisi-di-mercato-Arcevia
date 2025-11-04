@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arcevia: Analisi Investimenti 2025</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Harmony (Warm neutrals bg-gray-50/bg-white, text-gray-800, text-teal-700 accent) -->
+    <!-- Application Structure Plan: Un cruscotto top-down per investitori. Inizia con la 'risposta' (Sintesi e Piano d'Azione), poi offre drill-down. Le sezioni chiave (Mercato, Competitor, Strategia) usano tab per condensare le informazioni e permettere un'esplorazione focalizzata. Un selettore interattivo in 'Competitor' consente di verificare ADR/Occupazione stimati per tipo di proprietà (Bilo, Trilo, Villa), rispondendo direttamente a un'esigenza chiave dell'utente. Questa struttura è più fruibile di un report lineare. -->
+    <!-- Visualization & Content Choices:
+        - Report Info: Stagionalità -> Goal: Mostrare picchi/cali -> Viz: Grafico a Linea (Chart.js) -> Interaction: Tooltip al passaggio -> Justification: Visualizza chiaramente le stagioni per la strategia di prezzo.
+        - Report Info: Origine Turisti -> Goal: Mostrare mercati chiave -> Viz: Grafico a Ciambella (Chart.js) -> Interaction: Tooltip al passaggio -> Justification: Vista rapida del mix domestico vs. internazionale.
+        - Report Info: Canali di Prenotazione -> Goal: Mostrare predominanza canali -> Viz: Grafico a Barre Orizzontali (Chart.js) -> Interaction: Tooltip al passaggio -> Justification: Mostra dove inserzionare (dominanza OTA).
+        - Report Info: Mix Offerta -> Goal: Mostrare panorama competitor -> Viz: Grafico a Ciambella (Chart.js) -> Interaction: Tooltip al passaggio -> Justification: Conferma la dominanza dell'extra-alberghiero.
+        - Report Info: Prezzo/Occupazione per Tipo -> Goal: Permettere confronto -> Viz: Schede KPI (HTML/JS) -> Interaction: Selettore dropdown (Bilo/Trilo/Villa) aggiorna testo schede -> Justification: Risposta diretta e interattiva a una query specifica dell'investitore.
+        - Report Info: Date Chiave 2025 -> Goal: Mostrare opportunità di ricavo -> Viz: Lista Semplice (HTML/CSS) -> Interaction: Nessuna (statica) -> Justification: Lista chiara e scannerizzabile per la pianificazione operativa.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f9fafb;
+            color: #1f2937;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 280px;
+            max-height: 350px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 320px;
+                max-height: 400px;
+            }
+        }
+        .nav-link {
+            @apply px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900;
+        }
+        .nav-link.active {
+            @apply bg-teal-100 text-teal-700;
+        }
+        .tab-button {
+            @apply px-4 py-2 text-sm font-medium rounded-t-lg focus:outline-none;
+        }
+        .tab-button.active {
+            @apply bg-white text-teal-600 border-b-2 border-teal-600;
+        }
+        .tab-button:not(.active) {
+            @apply text-gray-500 hover:text-gray-700 hover:bg-gray-50;
+        }
+        .tab-panel {
+            @apply p-4 bg-white rounded-b-lg shadow-inner;
+        }
+        .kpi-card {
+            @apply bg-white p-6 rounded-lg shadow-md border border-gray-200 transition-all duration-300;
+        }
+        .kpi-title {
+            @apply text-sm font-medium text-gray-500;
+        }
+        .kpi-value {
+            @apply text-3xl font-bold text-teal-700 mt-1;
+        }
+        .action-item {
+            @apply p-4 border rounded-lg bg-white shadow-sm flex items-start;
+        }
+        .action-number {
+            @apply flex-shrink-0 w-10 h-10 bg-teal-600 text-white text-lg font-bold rounded-full flex items-center justify-center mr-4;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex-shrink-0">
+                    <h1 class="text-xl font-bold text-teal-700">Arcevia: Analisi Investimenti 2025</h1>
+                </div>
+                <div class="hidden sm:block">
+                    <div class="flex space-x-4">
+                        <a href="#sintesi" class="nav-link active">Sintesi</a>
+                        <a href="#mercato" class="nav-link">Mercato</a>
+                        <a href="#competitor" class="nav-link">Competitor</a>
+                        <a href="#strategia" class="nav-link">Strategia</a>
+                        <a href="#piano" class="nav-link">Piano d'Azione</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto p-4 md:p-8">
+        
+        <section id="sintesi" class="mb-12 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">Sintesi Strategica: L'Opportunità di Arcevia</h2>
+            <p class="text-lg text-gray-600 mb-6">
+                Arcevia rappresenta un mercato di nicchia ad alto potenziale per investitori focalizzati sull'<strong>autenticità</strong> e sull'<strong>esperienza</strong>. Non è una destinazione di massa, ma attira un target (italiano e straniero) disposto a pagare per tranquillità, natura e cultura. L'investimento qui richiede una strategia di differenziazione, non di volume.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <div class="kpi-card text-center">
+                    <div class="kpi-title">Stagionalità</div>
+                    <div class="kpi-value">Molto Alta</div>
+                    <p class="text-sm text-gray-500 mt-2">Picco Giu-Set, spalla Apr-Mag</p>
+                </div>
+                <div class="kpi-card text-center">
+                    <div class="kpi-title">Target Chiave</div>
+                    <div class="kpi-value">Esperienziale</div>
+                    <p class="text-sm text-gray-500 mt-2">Famiglie e coppie (IT, NL, DE)</p>
+                </div>
+                <div class="kpi-card text-center">
+                    <div class="kpi-title">Attrattività Investimento</div>
+                    <div class="kpi-value text-orange-600">Moderata+</div>
+                    <p class="text-sm text-gray-500 mt-2">Alto potenziale con strategia mirata</p>
+                </div>
+            </div>
+            
+            <h3 class="text-2xl font-bold text-gray-900 mb-4">Piano d'Azione Rapido</h3>
+            <ol class="space-y-3">
+                <li class="action-item"><span class="action-number">1</span><span><strong>Focus su Esperienza:</strong> Differenziarsi con proprietà "rustico-chic" e servizi (e-bike, degustazioni).</span></li>
+                <li class="action-item"><span class="action-number">2</span><span><strong>Target Internazionale:</strong> Puntare su Olandesi e Tedeschi (soggiorni lunghi, budget più alto) via VRBO e canali specializzati.</span></li>
+                <li class="action-item"><span class="action-number">3</span><span><strong>Immobile con Esterno:</strong> Prioritizzare trilocali o ville con giardino/patio. Una piscina è un differenziatore chiave.</span></li>
+                <li class="action-item"><span class="action-number">4</span><span><strong>Servizi Digitali:</strong> Investire in Wi-Fi ad alta velocità (raro e richiesto) e self check-in.</span></li>
+            </ol>
+        </section>
+
+        <section id="mercato" class="mb-12 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">Analisi di Mercato: Flussi e Domanda</h2>
+            <p class="text-lg text-gray-600 mb-6">
+                Il mercato di Arcevia è stagionale e guidato da motivazioni precise. Comprendere *chi* viene e *quando* è fondamentale per definire prezzi e strategie di marketing. I dati ufficiali sono limitati, ma le stime indicano flussi contenuti ma di qualità.
+            </p>
+            
+            <div class="border-b border-gray-200">
+                <nav class="-mb-px flex space-x-4" role="tablist">
+                    <button type="button" class="tab-button active" id="tab-flussi-btn" role="tab" aria-controls="tab-flussi" aria-selected="true">Flussi e Stagionalità</button>
+                    <button type="button" class="tab-button" id="tab-domanda-btn" role="tab" aria-controls="tab-domanda" aria-selected="false">Domanda e Opportunità</button>
+                </nav>
+            </div>
+
+            <div class="mt-4">
+                <div id="tab-flussi" class="tab-panel" role="tabpanel" aria-labelledby="tab-flussi-btn">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <h4 class="text-lg font-semibold mb-2 text-center">Stagionalità Stimata (Presenze)</h4>
+                            <div class="chart-container h-80">
+                                <canvas id="seasonalityChart"></canvas>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-semibold mb-2 text-center">Provenienza Turisti (Stima)</h4>
+                            <div class="chart-container h-80">
+                                <canvas id="originChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-domanda" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-domanda-btn">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <h4 class="text-lg font-semibold mb-2">Motivazioni Principali</h4>
+                            <ul class="list-disc list-inside space-y-1 text-gray-700">
+                                <li>Natura e Relax (Parco Gola della Rossa)</li>
+                                <li>Cultura e Borghi (9 Castelli di Arcevia)</li>
+                                <li>Enogastronomia (Verdicchio, prodotti locali)</li>
+                                <li>Turismo "Lento" ed Esperienziale</li>
+                                <li>Base per esplorare (Grotte di Frasassi, Senigallia)</li>
+                            </ul>
+                            
+                            <h4 class="text-lg font-semibold mt-6 mb-2">Canali di Prenotazione (Stima)</h4>
+                            <div class="chart-container h-64">
+                                <canvas id="channelsChart"></canvas>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-semibold mb-2">Opportunità Calendario 2025 🗓️</h4>
+                            <p class="text-sm text-gray-600 mb-3">Date chiave per massimizzare l'occupazione oltre l'estate.</p>
+                            <ul class="space-y-2">
+                                <li class="p-2 bg-green-50 rounded-md"><strong>Pasqua:</strong> 18-21 Aprile 2025</li>
+                                <li class="p-2 bg-green-50 rounded-md"><strong>Ponte 25 Aprile:</strong> 25-27 Aprile 2025</li>
+                                <li class="p-2 bg-green-50 rounded-md"><strong>Ponte 1 Maggio:</strong> 1-4 Maggio 2025</li>
+                                <li class="p-2 bg-green-50 rounded-md"><strong>Ponte 2 Giugno:</strong> 30 Maggio - 2 Giugno 2025</li>
+                                <li class="p-2 bg-red-50 rounded-md"><strong>Ferragosto:</strong> 15-17 Agosto 2025 (e settimane circostanti)</li>
+                                <li class="p-2 bg-yellow-50 rounded-md"><strong>Festa dell'Uva (Arcevia):</strong> Metà Settembre 2025</li>
+                                <li class="p-2 bg-yellow-50 rounded-md"><strong>Eventi Locali (Sagre):</strong> Ottobre 2025</li>
+                                <li class="p-2 bg-blue-50 rounded-md"><strong>Natale / Capodanno:</strong> 23 Dicembre - 6 Gennaio</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="competitor" class="mb-12 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">Offerta e Competitor</h2>
+            <p class="text-lg text-gray-600 mb-6">
+                L'offerta di Arcevia è dominata da strutture extra-alberghiere (B&B, agriturismi, case vacanza). Gli hotel sono pochi. Questo conferma l'opportunità per un property management di qualità o l'acquisto di immobili da mettere a reddito, data la domanda per "case" intere.
+            </p>
+
+            <div class="border-b border-gray-200">
+                <nav class="-mb-px flex space-x-4" role="tablist">
+                    <button type="button" class="tab-button active" id="tab-offerta-btn" role="tab" aria-controls="tab-offerta" aria-selected="true">Mix Offerta</button>
+                    <button type="button" class="tab-button" id="tab-prezzi-btn" role="tab" aria-controls="tab-prezzi" aria-selected="false">Prezzi e Occupazione</button>
+                </nav>
+            </div>
+
+            <div class="mt-4">
+                <div id="tab-offerta" class="tab-panel" role="tabpanel" aria-labelledby="tab-offerta-btn">
+                    <h4 class="text-lg font-semibold mb-2 text-center">Mix Strutture Ricettive (Stima)</h4>
+                    <p class="text-center text-sm text-gray-600 mb-4">Il mercato è dominato da gestioni non professionali e B&B.</p>
+                    <div class="chart-container h-80">
+                        <canvas id="supplyChart"></canvas>
+                    </div>
+                </div>
+
+                <div id="tab-prezzi" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-prezzi-btn">
+                    <h4 class="text-lg font-semibold mb-2">Prezzi Medi e Occupazione Stimati (Extra-Alberghiero)</h4>
+                    <p class="text-sm text-gray-600 mb-4">Seleziona una tipologia per visualizzare le stime. Questi dati saranno affinati con l'analisi AirDNA.</p>
+                    
+                    <div class="mb-4 max-w-xs">
+                        <label for="propertyTypeSelector" class="block text-sm font-medium text-gray-700">Seleziona Tipologia Immobile</label>
+                        <select id="propertyTypeSelector" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm rounded-md shadow-sm">
+                            <option value="bilocale">Bilocale (1 camera)</option>
+                            <option value="trilocale" selected>Trilocale (2 camere)</option>
+                            <option value="quadrilocale">Quadrilocale (3 camere)</option>
+                            <option value="villa">Villa (min. 3 camere + esterno)</option>
+                        </select>
+                    </div>
+
+                    <div id="propertyDataDisplay" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="kpi-card">
+                            <div class="kpi-title">ADR Stimato (Peak Season)</div>
+                            <div id="adrValue" class="kpi-value">€150</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-title">Occupazione Media Annua (Stima)</div>
+                            <div id="occupancyValue" class="kpi-value">35-45%</div>
+                        </div>
+                    </div>
+                    <p id="propertyNote" class="text-sm text-gray-600 mt-4 p-3 bg-gray-50 rounded-lg">Il Trilocale è il più richiesto dalle famiglie, che costituiscono il target principale. L'occupazione è molto bassa in inverno ma tocca picchi del 80-90% in agosto.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="strategia" class="mb-12 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">Strategia d'Ingresso per l'Investitore</h2>
+            <p class="text-lg text-gray-600 mb-6">
+                Per entrare con successo nel mercato di Arcevia, è inutile competere sul prezzo. La strategia vincente è una <strong>gestione di tipo "boutique"</strong>: alta qualità, cura dei dettagli e un focus su target specifici e profittevoli.
+            </E>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="p-6 bg-white rounded-lg shadow-md border border-gray-200">
+                    <h4 class="text-xl font-bold text-teal-700 mb-3">🎯 Target Profittevole</h4>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700">
+                        <li><strong>Famiglie (IT/NL/DE):</strong> Cercano spazio, sicurezza, natura. Richiedono 2+ camere e giardino/patio.</li>
+                        <li><strong>Coppie (35-55+):</strong> Cercano romanticismo, autenticità, enogastronomia. Sensibili al design e al comfort.</li>
+                        <li><strong>Turisti "Esperienziali":</strong> Stranieri (Nord Europa) che cercano l'Italia "autentica", borghi e natura. Soggiorni medio-lunghi (7-14 notti).</li>
+                    </ul>
+                </div>
+                <div class="p-6 bg-white rounded-lg shadow-md border border-gray-200">
+                    <h4 class="text-xl font-bold text-teal-700 mb-3">🔑 Immobile Ideale</h4>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700">
+                        <li><strong>Trilocale / Quadrilocale (2-3 camere):</strong> Per intercettare il target famiglie. Fondamentale lo spazio esterno (giardino, terrazzo).</li>
+                        <li><strong>Villa / Casale Ristrutturato:</strong> Il "prodotto" premium. Con piscina diventa un'opzione top, quasi senza concorrenza diretta, per target internazionali.</li>
+                        <li><strong>Bilocale "di Charme":</strong> Solo se posizionato nel centro storico di un castello, ristrutturato con gusto, per coppie.</li>
+                    </ul>
+                </div>
+                <div class="p-6 bg-white rounded-lg shadow-md border border-gray-200">
+                    <h4 class="text-xl font-bold text-teal-700 mb-3">✨ Punti Differenzianti</h4>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700">
+                        <li><strong>Wi-Fi Veloce e Affidabile:</strong> Critico e spesso carente. Un "must-have" per smart worker e stranieri.</li>
+                        <li><strong>Servizi "Concierge":</strong> Pacchetti (e-bike, degustazioni, chef a domicilio) gestiti tramite partner locali.</li>
+                        <li><strong>Design "Rustico-Chic":</strong> Autentico ma con comfort moderni (materassi di qualità, A/C, cucina ben attrezzata).</li>
+                        <li><strong>Self Check-in / Smart Lock:</strong> Flessibilità per gli arrivi.</li>
+                    </ul>
+                </div>
+                <div class="p-6 bg-white rounded-lg shadow-md border border-gray-200">
+                    <h4 class="text-xl font-bold text-teal-700 mb-3">📈 Canali di Acquisizione</h4>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700">
+                        <li><strong>Booking.com / Airbnb:</strong> Essenziali per la visibilità e il volume.</li>
+                        <li><strong>VRBO (ex-HomeAway):</strong> Fondamentale per il target "Ville" e internazionale (USA, Nord Europa).</li>
+                        <li><strong>Social (Instagram):</strong> Per costruire un brand "esperienziale", mostrando la proprietà e il territorio.</li>
+                        <li><strong>Sito Web Diretto:</strong> Per fidelizzare e disintermediare (post-prima prenotazione).</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="piano" class="mb-12 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">Piano d'Azione in 5 Mosse Chiave</h2>
+            <p class="text-lg text-gray-600 mb-6">
+                Ecco un piano operativo per entrare nel mercato di Arcevia, valido per qualsiasi modello di investimento (subaffitto, gestione o acquisto).
+            </p>
+            <div class="space-y-6">
+                <div class="action-item">
+                    <span class="action-number">1</span>
+                    <div>
+                        <h4 class="text-lg font-semibold">Definizione del Prodotto (Immobile)</h4>
+                        <p class="text-gray-600">Scartare immobili di bassa qualità. Cercare solo Trilocali o Ville con spazio esterno vivibile. Se si acquista, preventivare un budget per A/C, Wi-Fi Starlink e arredi di design. Se si gestisce, convincere i proprietari a fare questi upgrade.</p>
+                    </div>
+                </div>
+                <div class="action-item">
+                    <span class="action-number">2</span>
+                    <div>
+                        <h4 class="text-lg font-semibold">Creazione del "Pacchetto Esperienza"</h4>
+                        <p class="text-gray-600">Creare un "welcome book" digitale e fisico che non sia solo un manuale, ma una guida locale. Stringere partnership (anche solo verbali) con 1 cantina, 1 noleggio e-bike e 1 ristorante top per offrire un servizio "concierge" semplice ma efficace.</p>
+                    </div>
+                </div>
+                <div class="action-item">
+                    <span class="action-number">3</span>
+                    <div>
+                        <h4 class="text-lg font-semibold">Strategia di Pricing Dinamico</h4>
+                        <p class="text-gray-600">Impostare 4 stagionalità: <strong>Picco</strong> (Lug-Ago, date 2025) con prezzi massimi; <strong>Media</strong> (Giu, Set, Pasqua, Maggio) con prezzi -20%; <strong>Bassa</strong> (Apr, Ott) con prezzi -40%; <strong>Off-Season</strong> (altri mesi) con prezzi minimi (solo per coprire i costi) o chiusura.</p>
+                    </div>
+                </div>
+                <div class="action-item">
+                    <span class="action-number">4</span>
+                    <div>
+                        <h4 class="text-lg font-semibold">Fotografia Professionale e Listing Multicanale</h4>
+                        <p class="text-gray-600">Investire in un servizio fotografico professionale (essenziale). Creare annunci perfetti su Airbnb, Booking e VRBO, ottimizzati per i rispettivi target (es. VRBO per famiglie USA, Airbnb per coppie/giovani).</p>
+                    </div>
+                </div>
+                <div class="action-item">
+                    <span class="action-number">5</span>
+                    <div>
+                        <h4 class="text-lg font-semibold">Integrazione Dati (AirDNA) e Ottimizzazione</h4>
+                        <p class="text-gray-600">Questa è la mossa successiva: analizzare i dati puntuali di AirDNA (ADR, occupazione, RevPAR) per convalidare queste stime. Usare i dati per impostare i prezzi del primo anno e monitorare l'occupazione dei competitor per aggiustare il tiro in tempo reale.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-gray-200 mt-12">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4 text-center text-sm text-gray-500">
+            Analisi di Mercato Turistico per Investitori Immobiliari | Arcevia 2025
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            Chart.defaults.font.family = "'Inter', sans-serif";
+
+            const wrapText = (ctx, text, x, y, maxWidth, lineHeight) => {
+                let words = text.split(' ');
+                let line = '';
+                for(let n = 0; n < words.length; n++) {
+                    let testLine = line + words[n] + ' ';
+                    let metrics = ctx.measureText(testLine);
+                    let testWidth = metrics.width;
+                    if (testWidth > maxWidth && n > 0) {
+                        ctx.fillText(line, x, y);
+                        line = words[n] + ' ';
+                        y += lineHeight;
+                    } else {
+                        line = testLine;
+                    }
+                }
+                ctx.fillText(line, x, y);
+            };
+            
+            Chart.register({
+                id: 'customLabelWrap',
+                afterDraw: chart => {
+                    if (chart.config.type === 'horizontalBar' || (chart.options.indexAxis === 'y' && chart.config.type === 'bar')) {
+                        let ctx = chart.ctx;
+                        ctx.save();
+                        let yAxis = chart.scales.y;
+                        let xAxis = chart.scales.x;
+                        if (!yAxis.ticks) return;
+                        
+                        yAxis.ticks.forEach((tick, index) => {
+                            if (tick.label) {
+                                let y = yAxis.getPixelForTick(index);
+                                let x = xAxis.left - 10; 
+                                ctx.textAlign = 'right';
+                                ctx.textBaseline = 'middle';
+                                ctx.fillStyle = chart.options.plugins.legend.labels.color || Chart.defaults.color;
+                                ctx.font = yAxis.options.ticks.font.string;
+                                
+                                let label = Array.isArray(tick.label) ? tick.label.join(' ') : tick.label;
+                                wrapText(ctx, label, x, y, xAxis.left - 15, 15);
+                            }
+                        });
+                        ctx.restore();
+                    }
+                }
+            });
+
+            const seasonalityData = {
+                labels: ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'],
+                datasets: [{
+                    label: 'Presenze Stimate',
+                    data: [5, 4, 10, 30, 45, 70, 95, 100, 75, 40, 10, 15],
+                    fill: true,
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    borderColor: 'rgba(59, 130, 246, 0.8)',
+                    tension: 0.3,
+                    pointBackgroundColor: 'rgba(59, 130, 246, 0.8)',
+                }]
+            };
+
+            new Chart(document.getElementById('seasonalityChart'), {
+                type: 'line',
+                data: seasonalityData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => `Indice: ${context.parsed.y}`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            title: { display: true, text: 'Indice di Alta Stagione (100 = Picco)' }
+                        }
+                    }
+                }
+            });
+
+            const originData = {
+                labels: ['Italia (Nord/Centro)', 'Marche', 'Paesi Bassi', 'Germania', 'Altri UE'],
+                datasets: [{
+                    data: [45, 20, 15, 10, 10],
+                    backgroundColor: ['#0d9488', '#0f766e', '#14b8a6', '#5eead4', '#99f6e4'],
+                    hoverOffset: 4
+                }]
+            };
+
+            new Chart(document.getElementById('originChart'), {
+                type: 'doughnut',
+                data: originData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                    }
+                }
+            });
+
+            const channelsData = {
+                labels: ['Booking.com', 'Airbnb', 'Diretto (Siti/Telefono)', 'VRBO', 'Agenzie Locali'],
+                datasets: [{
+                    label: '% Prenotazioni',
+                    data: [45, 30, 10, 10, 5],
+                    backgroundColor: ['#1d4ed8', '#f43f5e', '#0d9488', '#f59e0b', '#6b7280'],
+                }]
+            };
+
+            new Chart(document.getElementById('channelsChart'), {
+                type: 'bar',
+                data: channelsData,
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        customLabelWrap: {} 
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            title: { display: true, text: '% Stima Prenotazioni' }
+                        },
+                        y: {
+                           ticks: {
+                                display: false 
+                            }
+                        }
+                    }
+                }
+            });
+
+            const supplyData = {
+                labels: ['Case Vacanza / Affitti Brevi', 'B&B', 'Agriturismi', 'Hotel (Piccoli)', 'Affittacamere'],
+                datasets: [{
+                    data: [35, 25, 20, 10, 10],
+                    backgroundColor: ['#0ea5e9', '#0d9488', '#eab308', '#f43f5e', '#64748b'],
+                    hoverOffset: 4
+                }]
+            };
+
+            new Chart(document.getElementById('supplyChart'), {
+                type: 'doughnut',
+                data: supplyData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                    }
+                }
+            });
+
+            const propertyData = {
+                'bilocale': { adr: '€80-120', occupancy: '30-40%', note: 'Ideale per coppie, ma soffre la concorrenza dei B&B. Meno richiesto dal target principale (famiglie).' },
+                'trilocale': { adr: '€140-190', occupancy: '35-45%', note: 'Il "prodotto" più richiesto. Ideale per famiglie. L\'occupazione è molto bassa in inverno ma tocca picchi del 80-90% in agosto.' },
+                'quadrilocale': { adr: '€180-240', occupancy: '30-40%', note: 'Richiesto da famiglie numerose o gruppi. Più difficile da riempire fuori stagione rispetto al trilocale.' },
+                'villa': { adr: '€250-450+', occupancy: '40-50%+', note: 'Prodotto premium. Con piscina, attira un target internazionale (es. Olandesi) per soggiorni lunghi, garantendo occupazione anche a Giugno e Settembre.' }
+            };
+
+            const selector = document.getElementById('propertyTypeSelector');
+            const adrValue = document.getElementById('adrValue');
+            const occupancyValue = document.getElementById('occupancyValue');
+            const propertyNote = document.getElementById('propertyNote');
+
+            function updatePropertyData() {
+                const selectedType = selector.value;
+                const data = propertyData[selectedType];
+                adrValue.textContent = data.adr;
+                occupancyValue.textContent = data.occupancy;
+                propertyNote.textContent = data.note;
+            }
+            
+            selector.addEventListener('change', updatePropertyData);
+            updatePropertyData(); 
+
+            const tabButtons = document.querySelectorAll('[role="tab"]');
+            const tabPanels = document.querySelectorAll('[role="tabpanel"]');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetPanelId = button.getAttribute('aria-controls');
+                    
+                    tabButtons.forEach(btn => {
+                        if (btn.getAttribute('aria-controls') === targetPanelId) {
+                            btn.classList.add('active');
+                            btn.setAttribute('aria-selected', 'true');
+                        } else if (btn.parentElement === button.parentElement) {
+                            btn.classList.remove('active');
+                            btn.setAttribute('aria-selected', 'false');
+                        }
+                    });
+
+                    tabPanels.forEach(panel => {
+                        if (panel.id === targetPanelId) {
+                            panel.classList.remove('hidden');
+                        } else if (panel.parentElement === document.getElementById(targetPanelId).parentElement) {
+                            panel.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('section');
+
+            const onScroll = () => {
+                let currentSection = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (window.scrollY >= sectionTop - 100) {
+                        currentSection = section.id;
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === `#${currentSection}`) {
+                        link.classList.add('active');
+                    }
+                });
+            };
+
+            window.addEventListener('scroll', onScroll);
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = link.getAttribute('href').substring(1);
+                    const targetElement = document.getElementById(targetId);
+                    if(targetElement) {
+                        targetElement.scrollIntoView({ behavior: 'smooth' });
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
